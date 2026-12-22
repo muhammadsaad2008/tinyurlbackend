@@ -1,6 +1,6 @@
 import { signJWT } from "../utils/jwt.js";
 import User from "../models/user.js";
-import { hashPassword,comparePassword } from "../Utils/bcrypt.js";
+import { hashPassword,comparePassword } from "../utils/bcrypt.js";
 
 export const loginUser = async (req, res) => {
   try {
