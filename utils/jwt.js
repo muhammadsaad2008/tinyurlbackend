@@ -5,7 +5,7 @@ dotenv.config();
 
 export const signJWT = (payload)=>{
       try{
-        const token = jwt.sign(payload,process.env.JWT_SECRET,{expiresIn:"1m"});
+        const token = jwt.sign(payload,process.env.JWT_SECRET,{expiresIn:"24h"});
         return token;
       }
       catch(err){
