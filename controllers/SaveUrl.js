@@ -8,7 +8,8 @@ export const SaveUrl = async (req,res) => {
         const shortId= generateShortId(7);
         const newUrl = new URLs({longUrl:longUrl, shortId:shortId});
         await  newUrl.save();
-        const shortUrl=`http://localhost:5050/${shortId}`;
+        const proto = (req.get("x-forwarded-proto") || req.protocol).split(",")[0].trim();
+        const shortUrl = `${proto}://${req.get("host")}/${shortId}`;
         res.status(200).json({
             ok:true,
             shortUrl:shortUrl,
