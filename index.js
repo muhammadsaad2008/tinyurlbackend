@@ -5,6 +5,7 @@ import { ConnectMongoDb } from "./utils/mongodb.js";
 import URLRoutes from"./routes/urls.js"
 import{ signJWT, verifyJWT } from "./utils/jwt.js";
 import UserRoutes from"./routes/user.js"
+import { connectRedis } from "./utils/redis.js";
 
 import dns from "node:dns/promises";
 dns.setServers(["1.1.1.1","8.8.8.8"]);
@@ -17,6 +18,7 @@ app.use(cors());
 app.use(express.json());
 
 ConnectMongoDb();
+connectRedis();
 
 app.use("/",URLRoutes);
 app.use("/user", UserRoutes);
