@@ -14,6 +14,8 @@ dotenv.config();
 
 const app = express();
 
+app.set("trust proxy", true); // Enable trust proxy to get the correct protocol (http or https) when behind a reverse proxy
+
 app.use(cors());
 app.use(express.json());
 
