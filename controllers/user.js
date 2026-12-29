@@ -9,8 +9,11 @@ export const loginUser = async (req, res) => {
       return res.status(400).json({ error: "Username and password required" });
     }
     const user = await User.findOne({ username });
+    if (!user) {
+      return res.status(401).json({ error: "Invalid credentials" });
+    }
     const isPasswordValid = await comparePassword(password, user.password);
-    if (!user || !isPasswordValid) {
+    if (!isPasswordValid) {
       return res.status(401).json({ error: "Invalid credentials" });
     }
     const token = signJWT({ username: user.username, id: user._id });

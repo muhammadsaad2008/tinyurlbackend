@@ -1,14 +1,9 @@
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv"
+import dotenv from "dotenv";
 import { ConnectMongoDb } from "./utils/mongodb.js";
-import URLRoutes from"./routes/urls.js"
-import{ signJWT, verifyJWT } from "./utils/jwt.js";
-import UserRoutes from"./routes/user.js"
-import { connectRedis } from "./utils/redis.js";
-
-import dns from "node:dns/promises";
-dns.setServers(["1.1.1.1","8.8.8.8"]);
+import URLRoutes from "./routes/urls.js";
+import UserRoutes from "./routes/user.js";
 
 dotenv.config();
 
@@ -19,21 +14,30 @@ app.set("trust proxy", true); // Enable trust proxy to get the correct protocol 
 app.use(cors());
 app.use(express.json());
 
-ConnectMongoDb();
-connectRedis();
+app.get("/health", (req, res) => {
+  res.json({ ok: true });
+});
 
-app.use("/",URLRoutes);
+app.use(async (req, res, next) => {
+  try {
+    await ConnectMongoDb();
+    next();
+  } catch (error) {
+    console.log("[v0] Database unavailable:", error.message);
+    res.status(503).json({ ok: false, error: "Database unavailable" });
+  }
+});
+
+app.use("/", URLRoutes);
 app.use("/user", UserRoutes);
 
-app.listen(5050, ()=>{
-    console.log("I am working on PORT 5050");
-    
+app.use((err, req, res, next) => {
+  console.log("[v0] Unhandled request error:", err);
+  if (res.headersSent) return next(err);
+  res.status(500).json({ ok: false, error: "Internal Server Error" });
 });
-// const token = signJWT({
-//     name:"Rana Saad",
-//     id:"123456",
-// })
 
-// console.log("Generated Token:",token);
-
-// console.log(verifyJWT(token));
+const PORT = process.env.PORT || 5050;
+app.listen(PORT, () => {
+  console.log(`I am working on PORT ${PORT}`);
+});
